@@ -1,0 +1,36 @@
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Ambientes virtuais
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Dados gerados durante investigações
+data/blackboards/
+data/single_agent/
+data/workflow/
+
+# Resultados temporários
+evaluation/results/
+
+# IDEs
+.vscode/
+.idea/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

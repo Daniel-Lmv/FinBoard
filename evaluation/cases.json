@@ -1,0 +1,135 @@
+[
+    {
+        "id": "C01",
+        "name": "Desempenho básico da PETR4",
+        "complexity": "low",
+        "objective": "Analise o desempenho da PETR4 entre 3 e 30 de novembro de 2026. Informe o preço inicial, preço final, retorno acumulado e os melhores e piores pregões.",
+        "expected": {
+            "ticker": "PETR4.SA",
+            "start_date": "2026-11-03",
+            "end_date": "2026-11-30",
+            "required_tools": [
+                "get_stock_performance"
+            ],
+            "required_indicators": [],
+            "facts": {
+                "initial_price": 49.25,
+                "final_price": 40.63,
+                "return_percent": -17.51,
+                "best_day.date": "2026-11-26",
+                "best_day.return_percent": 4.42,
+                "worst_day.date": "2026-11-04",
+                "worst_day.return_percent": -7.08
+            }
+        }
+    },
+    {
+        "id": "C02",
+        "name": "Desempenho básico da VALE3",
+        "complexity": "low",
+        "objective": "Investigue o desempenho da VALE3 entre 1 e 30 de outubro de 2026. Informe o retorno acumulado, volatilidade e principais variações diárias.",
+        "expected": {
+            "ticker": "VALE3.SA",
+            "start_date": "2026-10-01",
+            "end_date": "2026-10-30",
+            "required_tools": [
+                "get_stock_performance"
+            ],
+            "required_indicators": [],
+            "facts": {}
+        }
+    },
+    {
+        "id": "C03",
+        "name": "Desempenho e notícias da PETR4",
+        "complexity": "medium",
+        "objective": "Investigue o desempenho das ações PETR4 entre 3 e 30 de novembro de 2026. Identifique as principais variações de preço e investigue possíveis fatores associados ao comportamento do ativo. Utilize evidências financeiras e notícias do período.",
+        "expected": {
+            "ticker": "PETR4.SA",
+            "start_date": "2026-11-03",
+            "end_date": "2026-11-30",
+            "required_tools": [
+                "get_stock_performance",
+                "get_financial_news"
+            ],
+            "required_indicators": [],
+            "facts": {
+                "return_percent": -17.51,
+                "initial_price": 49.25,
+                "final_price": 40.63,
+                "daily_volatility_percent": 2.59
+            }
+        }
+    },
+    {
+        "id": "C04",
+        "name": "ITUB4 e contexto econômico",
+        "complexity": "medium",
+        "objective": "Analise o desempenho da ITUB4 entre 1 e 30 de outubro de 2026. Investigue notícias do período e possíveis relações com a taxa Selic e o comportamento do dólar.",
+        "expected": {
+            "ticker": "ITUB4.SA",
+            "start_date": "2026-10-01",
+            "end_date": "2026-10-30",
+            "required_tools": [
+                "get_stock_performance",
+                "get_financial_news",
+                "get_economic_indicator"
+            ],
+            "required_indicators": [
+                "selic",
+                "dolar"
+            ],
+            "facts": {}
+        }
+    },
+    {
+        "id": "C05",
+        "name": "Investigação de eventos da PETR4",
+        "complexity": "high",
+        "objective": "Investigue a PETR4 entre 3 e 30 de novembro de 2026. Identifique os dias de maior valorização e desvalorização, consulte o histórico diário de preços e pesquise notícias próximas a esses eventos. Analise o contexto do dólar e diferencie hipóteses de causas comprovadas.",
+        "expected": {
+            "ticker": "PETR4.SA",
+            "start_date": "2026-11-03",
+            "end_date": "2026-11-30",
+            "required_tools": [
+                "get_stock_performance",
+                "get_stock_history",
+                "get_financial_news",
+                "get_economic_indicator"
+            ],
+            "required_indicators": [
+                "dolar"
+            ],
+            "facts": {
+                "return_percent": -17.51,
+                "best_day.date": "2026-11-26",
+                "worst_day.date": "2026-11-04",
+                "highest_price": 49.74,
+                "lowest_price": 39.25
+            }
+        }
+    },
+    {
+        "id": "C06",
+        "name": "Investigação macroeconômica da VALE3",
+        "complexity": "high",
+        "objective": "Realize uma investigação financeira da VALE3 entre 1 e 30 de outubro de 2026. Analise o histórico diário, as principais variações de preço, notícias corporativas, taxa Selic, IPCA e dólar. Identifique possíveis fatores associados e contradições entre as evidências, sem afirmar causalidade não comprovada.",
+        "expected": {
+            "ticker": "VALE3.SA",
+            "start_date": "2026-10-01",
+            "end_date": "2026-10-30",
+            "required_tools": [
+                "get_stock_performance",
+                "get_stock_history",
+                "get_financial_news",
+                "get_economic_indicator"
+            ],
+            "required_indicators": [
+                "selic",
+                "ipca",
+                "dolar"
+            ],
+            "facts": {}
+        }
+    }
+]
