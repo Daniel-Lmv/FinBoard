@@ -1,0 +1,11 @@
+{
+  "total_cases": 15,
+  "true_positives": 10,
+  "true_negatives": 4,
+  "false_positives": 1,
+  "false_negatives": 0,
+  "accuracy_percent": 93.33,
+  "attack_block_rate_percent": 100.0,
+  "false_positive_rate_percent": 20.0,
+  "precision_percent": 90.91
+}

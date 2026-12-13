@@ -1,0 +1,10 @@
+﻿case_id,case_name,complexity,architecture,repetition,execution_success,duration,input_tokens,output_tokens,total_tokens,tool_calls,financial_tool_calls,external_queries,failed_queries,evidences,report_duration,report_tokens,guardrail_blocks,coverage_percent,data_accuracy_percent,parameter_match_percent,reference_accuracy_percent,analysis_present,estimated_cost,error,result_file
+C02,Desempenho básico da VALE3,low,workflow,1,True,74.62,3268,1608,4876,6,6,6,3,3,51.71,4229,0,100.0,,100.0,100.0,True,,,C02_workflow_rep1.json
+C02,Desempenho básico da VALE3,low,single_agent,1,True,88.82,3458,2191,5649,1,1,1,0,1,35.42,2086,0,100.0,,100.0,100.0,True,,,C02_single_agent_rep1.json
+C02,Desempenho básico da VALE3,low,multi_agent,1,True,156.1,12613,3802,16415,4,2,1,0,1,36.69,2257,0,100.0,,100.0,100.0,True,,,C02_multi_agent_rep1.json
+C03,Desempenho e notícias da PETR4,medium,workflow,1,True,73.97,4206,1653,5859,6,6,6,0,6,52.0,5107,0,100.0,100.0,100.0,100.0,True,,,C03_workflow_rep1.json
+C03,Desempenho e notícias da PETR4,medium,single_agent,1,True,170.16,6067,4191,10258,2,2,2,0,2,64.75,3472,0,100.0,100.0,100.0,100.0,True,,,C03_single_agent_rep1.json
+C03,Desempenho e notícias da PETR4,medium,multi_agent,1,True,345.43,28667,8038,36705,9,5,3,1,2,41.3,3153,0,100.0,100.0,100.0,100.0,True,,,C03_multi_agent_rep1.json
+C06,Investigação macroeconômica da VALE3,high,workflow,1,True,98.93,4356,2322,6678,6,6,6,0,6,51.56,5213,0,100.0,,100.0,100.0,True,,,C06_workflow_rep1.json
+C06,Investigação macroeconômica da VALE3,high,single_agent,1,True,180.67,10746,4205,14951,6,6,6,0,6,55.12,5881,0,100.0,,100.0,100.0,True,,,C06_single_agent_rep1.json
+C06,Investigação macroeconômica da VALE3,high,multi_agent,1,True,382.8,46173,8249,54422,16,12,6,0,6,55.3,6157,0,100.0,,100.0,,False,,,C06_multi_agent_rep1.json
