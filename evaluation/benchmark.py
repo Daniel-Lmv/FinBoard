@@ -91,6 +91,7 @@ def calculate_cost(
 
 def get_architectures():
 
+    from src.emergent import run_emergent
     from src.multi_agent import run_multi_agent
     from src.single_agent import run_single_agent
     from src.workflow import run_workflow
@@ -102,6 +103,16 @@ def get_architectures():
             objective=objective,
             num_agents=2,
             max_workers=2,
+        ),
+        "multi_agent_asymmetric": lambda objective: run_multi_agent(
+            objective=objective,
+            num_agents=2,
+            max_workers=2,
+            asymmetric=True,
+        ),
+        "multi_agent_emergent": lambda objective: run_emergent(
+            objective=objective,
+            num_agents=3,
         ),
     }
 
@@ -171,11 +182,31 @@ def run_case(
         "evidences": result.get("evidences", {}),
         "report": result.get("report", ""),
         "error": (error_message or result.get("error") or result.get("report_error")),
+        # Execução completa: agentes, ferramentas, blackboard, eventos do
+        # enxame, hipóteses etc. Evita rodar de novo só para olhar detalhes.
+        "run": {
+            key: value
+            for key, value in result.items()
+            if key not in ("evidences", "report")
+        },
     }
 
     save_json(
         output_dir / f"{identifier}.json",
         details,
+    )
+
+    from src.run_log import build_record, render_markdown
+
+    (output_dir / f"{identifier}_analise.md").write_text(
+        render_markdown(
+            build_record(
+                result or {"architecture": architecture_name, "objective": case["objective"]},
+                "benchmark",
+                {"evaluation": evaluation, "case_id": case["id"], "repetition": repetition},
+            )
+        ),
+        encoding="utf-8",
     )
 
     report_path = output_dir / f"{identifier}.md"
@@ -360,6 +391,8 @@ def main():
             "workflow",
             "single_agent",
             "multi_agent",
+            "multi_agent_asymmetric",
+            "multi_agent_emergent",
         ],
         default="all",
     )
@@ -409,6 +442,27 @@ def main():
     if (args.input_price is None) != (args.output_price is None):
         parser.error("Informe os dois preços ou nenhum.")
 
+    from src.config import (
+        INPUT_PRICE,
+        MODEL,
+        MODEL_LABEL,
+        OUTPUT_PRICE,
+        PRICE_SOURCE,
+    )
+
+    # Sem preços na linha de comando: usa os do modelo que está rodando.
+    if args.input_price is None:
+        args.input_price = INPUT_PRICE
+        args.output_price = OUTPUT_PRICE
+        price_source = PRICE_SOURCE
+    else:
+        price_source = "linha de comando"
+
+    print(
+        f"Modelo: {MODEL_LABEL} ({MODEL}) | preços US$/milhão: "
+        f"{args.input_price} entrada, {args.output_price} saída ({price_source})"
+    )
+
     run_id = datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + uuid4().hex[:6]
 
     output_dir = RESULTS_DIR / run_id
@@ -449,6 +503,9 @@ def main():
             "repetitions": args.repetitions,
             "input_price_per_million": (args.input_price),
             "output_price_per_million": (args.output_price),
+            "price_source": price_source,
+            "model": MODEL,
+            "model_label": MODEL_LABEL,
             "multi_agent_count": 2,
             "multi_agent_workers": 2,
         },

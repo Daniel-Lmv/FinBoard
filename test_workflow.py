@@ -80,3 +80,8 @@ print(result["evidence_path"])
 print("\n=== MÉTRICAS ===")
 
 pprint(result["metrics"])
+
+
+from src.run_log import save_run
+
+print("\nExecução salva em", save_run(result, "teste"))
