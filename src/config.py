@@ -1,20 +1,24 @@
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 from langchain.chat_models import init_chat_model
 
-load_dotenv()
+BASE_DIR = Path(__file__).resolve().parents[1]
 
-MODEL = os.getenv("MODEL", "ollama:qwen3:8b")
+load_dotenv(
+    dotenv_path=BASE_DIR / ".env",
+    override=True,
+)
 
-OLLAMA_BASE_URL = os.getenv(
-    "OLLAMA_BASE_URL",
-    "http://localhost:11434",
+MODEL = os.getenv(
+    "MODEL",
+    "openai:gpt-5.4-mini",
 )
 
 model = init_chat_model(
     MODEL,
-    base_url=OLLAMA_BASE_URL,
-    temperature=0,
-    num_ctx=8192,
+    use_responses_api=True,
+    reasoning={"effort": "low"},
+    output_version="v0",
 )

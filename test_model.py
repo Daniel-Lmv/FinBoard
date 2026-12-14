@@ -1,35 +1,42 @@
-from langchain.agents import create_agent
+from langchain_core.tools import tool
 
-from src.config import model
-from src.tools import TOOLS
+from src.config import MODEL, model
 
-agent = create_agent(
-    model=model,
-    tools=TOOLS,
-    system_prompt=(
-        "Você é um assistente de investigação financeira. "
-        "Utilize as ferramentas disponíveis para consultar "
-        "dados reais. Nunca invente informações financeiras. "
-        "Diferencie fatos, hipóteses e conclusões."
-    ),
+
+@tool
+def somar(a: int, b: int) -> int:
+    """Soma dois números inteiros."""
+    return a + b
+
+
+print(f"Modelo: {MODEL}")
+
+print("\n=== TESTE DE INFERÊNCIA ===")
+
+response = model.invoke("Responda apenas: Modelo funcionando.")
+
+print(response.content)
+print("Tokens:", response.usage_metadata)
+
+
+print("\n=== TESTE DE FUNCTION CALLING ===")
+
+model_with_tools = model.bind_tools([somar])
+
+response = model_with_tools.invoke(
+    "Utilize obrigatoriamente a ferramenta somar para calcular 25 + 17."
 )
 
+if response.tool_calls:
+    for call in response.tool_calls:
+        print("Ferramenta:", call["name"])
+        print("Argumentos:", call["args"])
 
-result = agent.invoke(
-    {
-        "messages": [
-            {
-                "role": "user",
-                "content": (
-                    "Qual foi o desempenho das ações PETR4 "
-                    "entre 3 e 30 de novembro de 2026?"
-                ),
-            }
-        ]
-    },
-    config={"recursion_limit": 12},
-)
+        if call["name"] == "somar":
+            result = somar.invoke(call["args"])
+            print("Resultado:", result)
 
+else:
+    print("ERRO: Nenhuma ferramenta foi chamada.")
 
-for message in result["messages"]:
-    message.pretty_print()
+print("Tokens:", response.usage_metadata)

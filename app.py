@@ -71,9 +71,9 @@ with st.sidebar:
 
     st.caption("MODELO DE LINGUAGEM")
 
-    st.markdown("**Qwen3:8b**")
+    st.markdown("**GPT-5.4 Mini**")
 
-    st.caption("Ollama")
+    st.caption("OpenAI API")
 
     st.divider()
 

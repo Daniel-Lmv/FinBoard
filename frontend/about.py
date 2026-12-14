@@ -127,9 +127,11 @@ def show_about():
 
     cols[1].markdown("**LangGraph**")
 
-    cols[2].markdown("**Ollama**")
+    cols[2].markdown("**OpenAI API**")
 
     cols[3].markdown("**Streamlit**")
+
+    st.caption("Modelo de linguagem: GPT-5.4 Mini, via OpenAI API.")
 
     st.subheader("Segurança")
 

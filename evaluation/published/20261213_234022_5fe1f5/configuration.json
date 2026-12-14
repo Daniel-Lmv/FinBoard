@@ -1,0 +1,23 @@
+{
+  "run_id": "20261213_234022_5fe1f5",
+  "architectures": [
+    "workflow",
+    "single_agent",
+    "multi_agent"
+  ],
+  "cases": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06"
+  ],
+  "repetitions": 3,
+  "input_price_per_million": 0.75,
+  "output_price_per_million": 4.5,
+  "multi_agent_count": 2,
+  "multi_agent_workers": 2,
+  "model": "GPT-5.4 Mini",
+  "model_note": "Identificação acrescentada na publicação conforme o modelo informado pelo grupo; não constava na configuração original."
+}

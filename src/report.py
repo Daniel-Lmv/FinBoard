@@ -6,6 +6,7 @@ from src.guardrails import (
     sanitize_external_data,
     validate_output,
 )
+from src.message_utils import extract_text
 from src.prompts import REPORT_PROMPT
 
 
@@ -233,8 +234,14 @@ Produza apenas a interpretação das evidências.
         ]
     )
 
+    # Extrai o texto retornado pelo modelo.
+    response_text = extract_text(response)
+
+    if not response_text:
+        raise ValueError("O modelo não retornou conteúdo textual.")
+
     validation = validate_output(
-        response.content,
+        response_text,
         evidences,
     )
 

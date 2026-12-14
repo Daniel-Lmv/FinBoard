@@ -11,3 +11,4 @@ feedparser
 streamlit
 plotly
 graphviz
+langchain-openai

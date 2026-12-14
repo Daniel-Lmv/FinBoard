@@ -1,0 +1,4 @@
+﻿architecture,executions,successful_executions,success_rate_percent,avg_duration,avg_total_tokens,avg_tool_calls,avg_coverage_percent,avg_data_accuracy_percent,avg_reference_accuracy_percent,avg_estimated_cost
+multi_agent,18,18,100.0,17.1444,36691.3889,12.7222,84.6033,100.0,100.0,0.039
+single_agent,18,18,100.0,15.24,11128.0556,5,83.4922,100.0,100.0,0.0167
+workflow,18,18,100.0,15.4806,3576.2778,6,84.9206,100.0,100.0,0.0055

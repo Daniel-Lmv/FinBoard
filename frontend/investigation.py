@@ -343,6 +343,10 @@ def show_execution(result):
         metrics.get("guardrail_blocks", 0),
     )
 
+    cost = (metrics.get("input_tokens", 0) * 0.75 + metrics.get("output_tokens", 0) * 4.50) / 1_000_000
+    st.metric("Custo estimado (US$)", f"{cost:.4f}")
+    st.caption("Estimativa pelas tarifas configuradas no benchmark, sem desconto de cache.")
+
     st.subheader("Consumo de tokens")
 
     token_df = pd.DataFrame(
@@ -478,7 +482,7 @@ def show_investigation():
             )
 
         st.caption(
-            "Cada investigação consulta fontes externas e utiliza o modelo Qwen3."
+            "Cada investigação consulta fontes externas e utiliza o GPT-5.4 Mini pela API da OpenAI."
         )
 
     objective = st.text_area(
@@ -545,7 +549,7 @@ def show_investigation():
     if result.get("report_error"):
         st.warning("A consolidação do relatório não foi concluída.")
 
-    if result.get("status") == "partial":
+    if result.get("status") == "partial" or result.get("metrics", {}).get("failed_queries", 0):
         st.warning("Algumas consultas não foram concluídas.")
 
     if result.get("metrics", {}).get("agents_failed", 0):

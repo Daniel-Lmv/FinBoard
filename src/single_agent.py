@@ -23,6 +23,7 @@ from src.guardrails import (
     validate_input,
     validate_tool_call,
 )
+from src.message_utils import extract_text
 from src.prompts import SINGLE_AGENT_PROMPT
 from src.report import (
     compact_data,
@@ -288,8 +289,7 @@ def run_single_agent(
             last_message = messages[-1]
 
             if isinstance(last_message, AIMessage):
-                if isinstance(last_message.content, str):
-                    final_analysis = last_message.content.strip()
+                final_analysis = extract_text(last_message)
 
         print("[SingleAgent] Investigação concluída.")
 

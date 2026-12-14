@@ -1,0 +1,55 @@
+﻿case_id,case_name,complexity,architecture,repetition,execution_success,duration,input_tokens,output_tokens,total_tokens,tool_calls,financial_tool_calls,external_queries,failed_queries,evidences,report_duration,report_tokens,guardrail_blocks,coverage_percent,data_accuracy_percent,parameter_match_percent,reference_accuracy_percent,analysis_present,estimated_cost,error,result_file
+C01,Desempenho básico da PETR4,low,workflow,1,True,56.07,2519,705,3224,6,6,6,3,3,4.15,2806,0,100.0,100.0,100.0,100.0,True,0.00506175,,C01_workflow_rep1.json
+C01,Desempenho básico da PETR4,low,single_agent,1,True,7.62,2451,814,3265,1,1,1,0,1,2.89,1145,0,100.0,100.0,100.0,100.0,True,0.00550125,,C01_single_agent_rep1.json
+C01,Desempenho básico da PETR4,low,multi_agent,1,True,11.66,16189,1338,17527,7,2,1,0,1,3.24,1710,0,100.0,100.0,100.0,100.0,True,0.01816275,,C01_multi_agent_rep1.json
+C02,Desempenho básico da VALE3,low,workflow,1,True,9.17,3446,718,4164,6,6,6,0,6,4.39,3770,0,100.0,,100.0,100.0,True,0.0058155,,C02_workflow_rep1.json
+C02,Desempenho básico da VALE3,low,single_agent,1,True,9.99,4562,1303,5865,2,2,2,0,2,3.81,2454,0,100.0,,100.0,100.0,True,0.009285,,C02_single_agent_rep1.json
+C02,Desempenho básico da VALE3,low,multi_agent,1,True,11.99,17374,1809,19183,7,3,2,0,2,3.29,2895,0,100.0,,100.0,100.0,True,0.021171,,C02_multi_agent_rep1.json
+C03,Desempenho e notícias da PETR4,medium,workflow,1,True,7.23,2202,691,2893,6,6,6,3,3,3.48,2389,0,100.0,100.0,100.0,100.0,True,0.004761,,C03_workflow_rep1.json
+C03,Desempenho e notícias da PETR4,medium,single_agent,1,True,20.01,17392,2607,19999,7,7,7,0,7,3.8,4963,0,100.0,100.0,42.86,100.0,True,0.0247755,,C03_single_agent_rep1.json
+C03,Desempenho e notícias da PETR4,medium,multi_agent,1,True,17.81,32630,3609,36239,15,10,7,4,3,3.93,3512,0,100.0,100.0,100.0,100.0,True,0.040713,,C03_multi_agent_rep1.json
+C04,ITUB4 e contexto econômico,medium,workflow,1,True,7.71,2126,599,2725,6,6,6,3,3,3.81,2310,0,40.0,,100.0,100.0,True,0.00429,,C04_workflow_rep1.json
+C04,ITUB4 e contexto econômico,medium,single_agent,1,True,16.23,10262,2261,12523,9,9,9,6,3,3.67,3409,0,40.0,,100.0,100.0,True,0.017871,,C04_single_agent_rep1.json
+C04,ITUB4 e contexto econômico,medium,multi_agent,1,True,18.88,37482,3017,40499,15,9,6,2,4,4.08,3877,0,40.0,,100.0,100.0,True,0.041688,,C04_multi_agent_rep1.json
+C05,Investigação de eventos da PETR4,high,workflow,1,True,7.83,2678,794,3472,6,6,6,3,3,4.02,2997,0,60.0,100.0,100.0,100.0,True,0.0055815,,C05_workflow_rep1.json
+C05,Investigação de eventos da PETR4,high,single_agent,1,True,18.63,10167,2880,13047,6,6,6,1,5,3.81,4066,0,40.0,100.0,40.0,100.0,True,0.02058525,,C05_single_agent_rep1.json
+C05,Investigação de eventos da PETR4,high,multi_agent,1,True,28.01,72183,4435,76618,20,13,9,3,6,3.11,4758,1,60.0,100.0,50.0,100.0,True,0.07409475,,C05_multi_agent_rep1.json
+C06,Investigação macroeconômica da VALE3,high,workflow,1,True,8.02,2751,845,3596,6,6,6,3,3,4.22,3137,0,42.86,,100.0,100.0,True,0.00586575,,C06_workflow_rep1.json
+C06,Investigação macroeconômica da VALE3,high,single_agent,1,True,20.35,13469,3118,16587,9,9,9,3,6,4.24,5161,0,42.86,,50.0,100.0,True,0.02413275,,C06_single_agent_rep1.json
+C06,Investigação macroeconômica da VALE3,high,multi_agent,1,True,17.51,33381,3928,37309,17,12,7,3,4,4.11,4217,0,42.86,,100.0,100.0,True,0.04271175,,C06_multi_agent_rep1.json
+C01,Desempenho básico da PETR4,low,single_agent,2,True,6.66,2374,764,3138,1,1,1,0,1,3.07,1181,0,100.0,100.0,100.0,100.0,True,0.0052185,,C01_single_agent_rep2.json
+C01,Desempenho básico da PETR4,low,multi_agent,2,True,9.53,13454,1316,14770,6,2,1,0,1,2.91,1693,0,100.0,100.0,100.0,100.0,True,0.0160125,,C01_multi_agent_rep2.json
+C01,Desempenho básico da PETR4,low,workflow,2,True,6.26,2630,625,3255,6,6,6,3,3,3.24,2853,0,100.0,100.0,100.0,100.0,True,0.004785,,C01_workflow_rep2.json
+C02,Desempenho básico da VALE3,low,single_agent,2,True,11.37,4689,1828,6517,2,2,2,0,2,3.79,2625,0,100.0,,100.0,100.0,True,0.01174275,,C02_single_agent_rep2.json
+C02,Desempenho básico da VALE3,low,multi_agent,2,True,13.99,18741,1995,20736,7,3,2,0,2,3.19,2774,0,100.0,,100.0,100.0,True,0.02303325,,C02_multi_agent_rep2.json
+C02,Desempenho básico da VALE3,low,workflow,2,True,9.02,2683,935,3618,6,6,6,3,3,5.87,3224,0,100.0,,100.0,100.0,True,0.00621975,,C02_workflow_rep2.json
+C03,Desempenho e notícias da PETR4,medium,single_agent,2,True,20.49,9830,3079,12909,6,6,6,2,4,4.7,3709,0,100.0,100.0,100.0,100.0,True,0.021228,,C03_single_agent_rep2.json
+C03,Desempenho e notícias da PETR4,medium,multi_agent,2,True,22.24,43107,3593,46700,15,5,5,0,5,3.85,4443,0,100.0,100.0,100.0,100.0,True,0.04849875,,C03_multi_agent_rep2.json
+C03,Desempenho e notícias da PETR4,medium,workflow,2,True,7.79,3366,734,4100,6,6,6,0,6,3.65,3661,0,100.0,100.0,100.0,100.0,True,0.0058275,,C03_workflow_rep2.json
+C04,ITUB4 e contexto econômico,medium,single_agent,2,True,15.39,8483,2329,10812,5,5,5,0,5,3.71,4393,0,100.0,,100.0,100.0,True,0.01684275,,C04_single_agent_rep2.json
+C04,ITUB4 e contexto econômico,medium,multi_agent,2,True,16.95,36476,3373,39849,14,9,6,0,6,3.98,5314,0,100.0,,100.0,100.0,True,0.0425355,,C04_multi_agent_rep2.json
+C04,ITUB4 e contexto econômico,medium,workflow,2,True,6.84,2889,740,3629,6,6,6,0,6,3.83,3205,0,100.0,,100.0,100.0,True,0.00549675,,C04_workflow_rep2.json
+C05,Investigação de eventos da PETR4,high,single_agent,2,True,21.13,14657,3022,17679,7,7,7,0,7,3.9,4547,0,80.0,100.0,42.86,100.0,True,0.02459175,,C05_single_agent_rep2.json
+C05,Investigação de eventos da PETR4,high,multi_agent,2,True,20.82,46757,4139,50896,15,10,7,0,7,3.87,4929,0,80.0,100.0,42.86,100.0,True,0.05369325,,C05_multi_agent_rep2.json
+C05,Investigação de eventos da PETR4,high,workflow,2,True,7.74,3396,793,4189,6,6,6,0,6,4.42,3749,0,100.0,100.0,100.0,100.0,True,0.0061155,,C05_workflow_rep2.json
+C06,Investigação macroeconômica da VALE3,high,single_agent,2,True,16.83,8675,2810,11485,6,6,6,0,6,3.63,4403,0,100.0,,100.0,100.0,True,0.01915125,,C06_single_agent_rep2.json
+C06,Investigação macroeconômica da VALE3,high,multi_agent,2,True,20.84,47965,4818,52783,18,12,7,0,7,4.46,5388,0,100.0,,100.0,100.0,True,0.05765475,,C06_multi_agent_rep2.json
+C06,Investigação macroeconômica da VALE3,high,workflow,2,True,23.26,3156,777,3933,6,6,6,1,5,4.7,3449,0,85.71,,100.0,100.0,True,0.0058635,,C06_workflow_rep2.json
+C01,Desempenho básico da PETR4,low,multi_agent,3,True,10.26,17042,1355,18397,7,3,2,0,2,2.76,2635,0,100.0,100.0,100.0,100.0,True,0.018879,,C01_multi_agent_rep3.json
+C01,Desempenho básico da PETR4,low,workflow,3,True,22.57,3300,770,4070,6,6,6,1,5,4.29,3669,0,100.0,100.0,100.0,100.0,True,0.00594,,C01_workflow_rep3.json
+C01,Desempenho básico da PETR4,low,single_agent,3,True,7.9,4313,1130,5443,2,2,2,0,2,3.07,2166,0,100.0,100.0,100.0,100.0,True,0.00831975,,C01_single_agent_rep3.json
+C02,Desempenho básico da VALE3,low,multi_agent,3,True,9.87,13590,1360,14950,6,2,1,0,1,2.82,1782,0,100.0,,100.0,100.0,True,0.0163125,,C02_multi_agent_rep3.json
+C02,Desempenho básico da VALE3,low,workflow,3,True,54.07,2572,1095,3667,6,6,6,3,3,6.11,3267,0,100.0,,100.0,100.0,True,0.0068565,,C02_workflow_rep3.json
+C02,Desempenho básico da VALE3,low,single_agent,3,True,9.89,4445,1538,5983,2,2,2,0,2,3.58,2361,0,100.0,,100.0,100.0,True,0.01025475,,C02_single_agent_rep3.json
+C03,Desempenho e notícias da PETR4,medium,multi_agent,3,True,20.19,33711,3702,37413,12,6,4,0,4,4.37,4215,0,100.0,100.0,100.0,100.0,True,0.04194225,,C03_multi_agent_rep3.json
+C03,Desempenho e notícias da PETR4,medium,workflow,3,True,23.07,2601,761,3362,6,6,6,3,3,4.32,2904,0,100.0,100.0,100.0,100.0,True,0.00537525,,C03_workflow_rep3.json
+C03,Desempenho e notícias da PETR4,medium,single_agent,3,True,16.56,5912,2433,8345,3,3,3,0,3,4.37,3230,0,100.0,100.0,100.0,100.0,True,0.0153825,,C03_single_agent_rep3.json
+C04,ITUB4 e contexto econômico,medium,multi_agent,3,True,14.75,23564,2654,26218,13,9,8,4,4,4.14,3938,0,40.0,,100.0,100.0,True,0.029616,,C04_multi_agent_rep3.json
+C04,ITUB4 e contexto econômico,medium,workflow,3,True,6.64,2081,555,2636,6,6,6,3,3,3.35,2211,0,40.0,,100.0,100.0,True,0.00405825,,C04_workflow_rep3.json
+C04,ITUB4 e contexto econômico,medium,single_agent,3,True,16.57,11290,2439,13729,7,7,7,2,5,4.19,4207,0,40.0,,100.0,100.0,True,0.019443,,C04_single_agent_rep3.json
+C05,Investigação de eventos da PETR4,high,multi_agent,3,True,22.82,49525,4382,53907,16,10,8,2,6,3.68,5508,0,60.0,100.0,50.0,100.0,True,0.05686275,,C05_multi_agent_rep3.json
+C05,Investigação de eventos da PETR4,high,workflow,3,True,7.47,2713,795,3508,6,6,6,3,3,3.75,3011,0,60.0,100.0,100.0,100.0,True,0.00561225,,C05_workflow_rep3.json
+C05,Investigação de eventos da PETR4,high,single_agent,3,True,18.41,11268,2776,14044,6,6,6,1,5,4.37,4741,0,60.0,100.0,60.0,100.0,True,0.020943,,C05_single_agent_rep3.json
+C06,Investigação macroeconômica da VALE3,high,multi_agent,3,True,20.48,52084,4367,56451,19,13,6,0,6,4.07,4682,1,100.0,,100.0,100.0,True,0.0587145,,C06_multi_agent_rep3.json
+C06,Investigação macroeconômica da VALE3,high,workflow,3,True,7.89,3514,818,4332,6,6,6,0,6,4.32,3876,0,100.0,,100.0,100.0,True,0.0063165,,C06_workflow_rep3.json
+C06,Investigação macroeconômica da VALE3,high,single_agent,3,True,20.29,15738,3197,18935,9,9,9,0,9,4.13,5761,0,100.0,,66.67,100.0,True,0.02619,,C06_single_agent_rep3.json
