@@ -20,6 +20,7 @@ __pycache__/
 data/blackboards/
 data/single_agent/
 data/workflow/
+data/runs/
 
 # Resultados temporários
 evaluation/results/
@@ -34,3 +35,5 @@ Thumbs.db
 
 # Logs
 *.log
+# Instruções locais do Claude Code
+CLAUDE.md

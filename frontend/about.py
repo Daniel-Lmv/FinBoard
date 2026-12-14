@@ -1,3 +1,4 @@
+from src.config import MODEL_LABEL, PROVIDER_LABEL
 import streamlit as st
 
 
@@ -111,6 +112,30 @@ def show_about():
         }
         """)
 
+    with st.container(border=True):
+        st.markdown("""
+        ### Multiagente emergente e a Sala dos agentes
+
+        Os coletores publicam cada evidência no blackboard assim que
+        ela chega. Três agentes sem ferramentas financeiras
+        (Agent-Mercado, Agent-Contexto e Agent-Cético) são acionados
+        pelo que aparece de novo e lhes interessa: propõem, apoiam e
+        contestam hipóteses, relacionam evidências e pedem novas
+        consultas. Pedidos apoiados por outro agente passam na frente
+        da fila. As hipóteses que o grupo sustenta viram a conclusão.
+
+        A página **Sala dos agentes** reproduz esse trabalho em
+        animação: coletores à esquerda, blackboard no centro e agentes
+        em volta. Cada evento é um quadro: a ligação de quem agiu
+        acende e um pacote (◆) vai até o blackboard. A cor e o texto
+        de cada agente indicam a última ação, e o tamanho indica
+        quantas hipóteses dele estão sustentadas naquele momento. Ao
+        lado ficam as últimas ações e o placar das hipóteses; abaixo,
+        o detalhe de qualquer momento, o relatório e as métricas.
+
+        A demonstração toca uma execução real gravada, sem usar a API.
+        """)
+
     st.subheader("Fontes de dados")
 
     st.markdown("""
@@ -127,11 +152,11 @@ def show_about():
 
     cols[1].markdown("**LangGraph**")
 
-    cols[2].markdown("**OpenAI API**")
+    cols[2].markdown(f"**{PROVIDER_LABEL}**")
 
     cols[3].markdown("**Streamlit**")
 
-    st.caption("Modelo de linguagem: GPT-5.4 Mini, via OpenAI API.")
+    st.caption(f"Modelo de linguagem: {MODEL_LABEL}, via {PROVIDER_LABEL}.")
 
     st.subheader("Segurança")
 

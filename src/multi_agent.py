@@ -31,7 +31,7 @@ from src.guardrails import (
     validate_tool_call,
 )
 from src.message_utils import extract_text
-from src.prompts import AGENT_PROMPT
+from src.prompts import AGENT_PROMPT, ASYMMETRIC_AGENT_PROMPT
 from src.report import (
     compact_data,
     generate_report,
@@ -45,6 +45,40 @@ FINANCIAL_TOOL_NAMES = {tool.name for tool in TOOLS}
 MAX_BOARD_CHARS = 4000
 
 MAX_RECURSION = 20
+
+# Quebra de simetria: cada agente enxerga uma fatia diferente
+# das ferramentas e parte de uma perspectiva diferente.
+# Não há supervisor: a coordenação continua emergindo do Blackboard.
+ASYMMETRIC_PROFILES = [
+    {
+        "name": "Agent-Mercado",
+        "tools": ["get_stock_performance", "get_stock_history"],
+        "perspective": (
+            "Você investiga o comportamento do preço: retorno, "
+            "volatilidade, volume e os pregões com maiores "
+            "variações. Seu ponto de partida são os números do ativo."
+        ),
+    },
+    {
+        "name": "Agent-Contexto",
+        "tools": ["get_financial_news", "get_economic_indicator"],
+        "perspective": (
+            "Você investiga o contexto: notícias do período e "
+            "indicadores econômicos (Selic, IPCA e dólar). Seu ponto "
+            "de partida são os acontecimentos externos ao preço."
+        ),
+    },
+    {
+        "name": "Agent-Cetico",
+        "tools": [],
+        "perspective": (
+            "Você não coleta dados. Leia as evidências dos outros "
+            "agentes, procure contradições, erros de ordem "
+            "cronológica e associações sem sustentação, e registre "
+            "suas críticas no Blackboard."
+        ),
+    },
+]
 
 
 @dynamic_prompt
@@ -63,12 +97,18 @@ def update_agent_prompt(request: ModelRequest) -> str:
 
     board_content = sanitize_external_data(board_content)
 
+    base_prompt = ASYMMETRIC_AGENT_PROMPT if context.perspective else AGENT_PROMPT
+
+    perspective = (
+        f"\nSUA PERSPECTIVA:\n{context.perspective}\n" if context.perspective else ""
+    )
+
     return f"""
-{AGENT_PROMPT}
+{base_prompt}
 
 AGENTE:
 {context.name}
-
+{perspective}
 ESTADO DO BLACKBOARD:
 <state>
 {board_state}
@@ -251,11 +291,19 @@ def control_financial_tools(
     )
 
 
-def create_financial_agent():
+def create_financial_agent(tool_names=None):
+
+    if tool_names is None:
+        tools = ALL_TOOLS
+
+    else:
+        tools = [
+            tool for tool in TOOLS if tool.name in tool_names
+        ] + BLACKBOARD_TOOLS
 
     return create_agent(
         model=model,
-        tools=ALL_TOOLS,
+        tools=tools,
         context_schema=AgentContext,
         middleware=[
             update_agent_prompt,
@@ -303,6 +351,7 @@ def run_agent(
     name: str,
     objective: str,
     board: Blackboard,
+    profile: dict | None = None,
 ) -> dict:
 
     start_time = time.perf_counter()
@@ -310,6 +359,7 @@ def run_agent(
     context = AgentContext(
         name=name,
         board=board,
+        perspective=profile["perspective"] if profile else "",
     )
 
     print(f"[{name}] Iniciando investigação.")
@@ -318,7 +368,9 @@ def run_agent(
     final_analysis = ""
 
     try:
-        agent = create_financial_agent()
+        agent = create_financial_agent(
+            profile["tools"] if profile else None
+        )
 
         for state in agent.stream(
             {
@@ -380,6 +432,7 @@ def run_multi_agent(
     objective: str,
     num_agents: int = 3,
     max_workers: int = 2,
+    asymmetric: bool = False,
 ) -> dict:
 
     objective = validate_input(objective)
@@ -410,12 +463,31 @@ def run_multi_agent(
             num_agents,
         )
     ) as executor:
+        if asymmetric:
+            profiles = [
+                ASYMMETRIC_PROFILES[index % len(ASYMMETRIC_PROFILES)]
+                for index in range(num_agents)
+            ]
+
+            names = [
+                profile["name"]
+                if index < len(ASYMMETRIC_PROFILES)
+                else f"{profile['name']}-{index + 1}"
+                for index, profile in enumerate(profiles)
+            ]
+
+        else:
+            profiles = [None] * num_agents
+
+            names = [f"Agent-{index + 1}" for index in range(num_agents)]
+
         futures = [
             executor.submit(
                 run_agent,
-                f"Agent-{index + 1}",
+                names[index],
                 objective,
                 board,
+                profiles[index],
             )
             for index in range(num_agents)
         ]
@@ -465,7 +537,10 @@ def run_multi_agent(
     elapsed_time = time.perf_counter() - start_time
 
     return {
-        "architecture": "multi_agent",
+        "architecture": (
+            "multi_agent_asymmetric" if asymmetric else "multi_agent"
+        ),
+        "asymmetric": asymmetric,
         "objective": objective,
         "blackboard_id": board.id,
         "blackboard_path": str(board.path),
@@ -508,6 +583,13 @@ def run_multi_agent(
                 for result in results
                 for call in result["tool_calls"]
             ),
+            "financial_calls_by_agent": {
+                result["agent"]: sum(
+                    call["name"] in FINANCIAL_TOOL_NAMES
+                    for call in result["tool_calls"]
+                )
+                for result in results
+            },
             "guardrail_blocks": board.budget.blocked,
             "financial_budget_used": board.budget.calls,
             "financial_budget_limit": board.budget.max_calls,

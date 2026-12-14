@@ -12,7 +12,7 @@ from langgraph.graph import (
 )
 from pydantic import BaseModel
 
-from src.config import model
+from src.config import STRUCTURED_OUTPUT_METHOD, model
 from src.guardrails import (
     MAX_FINANCIAL_CALLS,
     GuardrailError,
@@ -84,7 +84,7 @@ def extract_parameters(
     try:
         structured_model = model.with_structured_output(
             InvestigationParams,
-            method="json_schema",
+            method=STRUCTURED_OUTPUT_METHOD,
             include_raw=True,
         )
 

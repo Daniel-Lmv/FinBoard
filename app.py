@@ -2,8 +2,10 @@ import streamlit as st
 from dotenv import load_dotenv
 
 from frontend.about import show_about
+from src.config import MODEL_LABEL, PROVIDER_LABEL
 from frontend.comparison import show_comparison
 from frontend.investigation import show_investigation
+from frontend.agent_room import show_agent_room
 
 load_dotenv()
 
@@ -62,6 +64,7 @@ with st.sidebar:
         "Navegação",
         [
             "Investigação",
+            "Sala dos agentes",
             "Comparativo",
             "Sobre",
         ],
@@ -71,9 +74,9 @@ with st.sidebar:
 
     st.caption("MODELO DE LINGUAGEM")
 
-    st.markdown("**GPT-5.4 Mini**")
+    st.markdown(f"**{MODEL_LABEL}**")
 
-    st.caption("OpenAI API")
+    st.caption(PROVIDER_LABEL)
 
     st.divider()
 
@@ -82,6 +85,9 @@ with st.sidebar:
 
 if page == "Investigação":
     show_investigation()
+
+elif page == "Sala dos agentes":
+    show_agent_room()
 
 elif page == "Comparativo":
     show_comparison()

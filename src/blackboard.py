@@ -310,6 +310,8 @@ class AgentContext:
 
     history: list = field(default_factory=list)
 
+    perspective: str = ""
+
 
 @tool
 def read_blackboard(

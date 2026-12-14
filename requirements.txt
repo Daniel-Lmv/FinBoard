@@ -12,3 +12,4 @@ streamlit
 plotly
 graphviz
 langchain-openai
+langchain-anthropic

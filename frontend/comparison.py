@@ -12,6 +12,8 @@ ARCHITECTURE_LABELS = {
     "workflow": "Workflow",
     "single_agent": "Agente único",
     "multi_agent": "Multiagente",
+    "multi_agent_asymmetric": "Multiagente assimétrico",
+    "multi_agent_emergent": "Multiagente emergente",
 }
 
 
@@ -19,6 +21,8 @@ COLORS = {
     "Workflow": "#38BDF8",
     "Agente único": "#2563EB",
     "Multiagente": "#8B5CF6",
+    "Multiagente assimétrico": "#F59E0B",
+    "Multiagente emergente": "#10B981",
 }
 
 
@@ -97,7 +101,7 @@ def show_chart(
 
     st.plotly_chart(
         fig,
-        use_container_width=True,
+        width="stretch",
     )
 
 
@@ -242,14 +246,14 @@ def show_comparison():
         cobertura_media=("coverage_percent", "mean"),
         falhas_coleta=("failed_queries", "sum"),
     ).round(2)
-    st.dataframe(summary, use_container_width=True)
+    st.dataframe(summary, width="stretch")
     st.caption("Resumo considera todas as execuções; gráficos de eficiência consideram apenas as bem-sucedidas.")
 
     st.subheader("Resultados detalhados")
 
     st.dataframe(
         df,
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 
@@ -304,12 +308,12 @@ def show_comparison():
 
         st.plotly_chart(
             fig,
-            use_container_width=True,
+            width="stretch",
         )
 
         st.dataframe(
             security,
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
 

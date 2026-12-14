@@ -5,12 +5,15 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+from src.config import INPUT_PRICE, MODEL_LABEL, OUTPUT_PRICE, PROVIDER_LABEL
 from src.guardrails import GuardrailError
 
 ARCHITECTURES = {
     "Workflow fixo": "workflow",
     "Agente único": "single_agent",
     "Multiagente": "multi_agent",
+    "Multiagente assimétrico": "multi_agent_asymmetric",
+    "Multiagente emergente": "multi_agent_emergent",
 }
 
 
@@ -21,6 +24,18 @@ EXAMPLE = (
     "de preço e possíveis fatores associados "
     "ao comportamento do ativo."
 )
+
+
+def explain_error(error: str) -> str:
+    """Mensagem de falha com a causa e, quando possível, como corrigir."""
+    text = f"A investigação apresentou uma falha: {error}"
+    if "Parâmetros ausentes" in error or "parâmetros" in error.lower():
+        text += (
+            "\n\nO FinBoard não inventa período nem ativo: escreva o código "
+            "da ação e as datas, por exemplo \"Investigue a BBAS3 entre 2 de "
+            "janeiro e 30 de novembro de 2026\"."
+        )
+    return text
 
 
 def execute_investigation(
@@ -46,6 +61,24 @@ def execute_investigation(
             objective=objective,
             num_agents=num_agents,
             max_workers=min(num_agents, 2),
+        )
+
+    if architecture == "multi_agent_asymmetric":
+        from src.multi_agent import run_multi_agent
+
+        return run_multi_agent(
+            objective=objective,
+            num_agents=num_agents,
+            max_workers=min(num_agents, 2),
+            asymmetric=True,
+        )
+
+    if architecture == "multi_agent_emergent":
+        from src.emergent import run_emergent
+
+        return run_emergent(
+            objective=objective,
+            num_agents=max(num_agents, 3),
         )
 
     raise ValueError("Arquitetura inválida.")
@@ -184,7 +217,7 @@ def show_price_history(result):
 
         st.plotly_chart(
             fig,
-            use_container_width=True,
+            width="stretch",
         )
 
         if data.get("truncated"):
@@ -217,7 +250,7 @@ def show_price_history(result):
 
         st.plotly_chart(
             fig_volume,
-            use_container_width=True,
+            width="stretch",
         )
 
 
@@ -343,7 +376,7 @@ def show_execution(result):
         metrics.get("guardrail_blocks", 0),
     )
 
-    cost = (metrics.get("input_tokens", 0) * 0.75 + metrics.get("output_tokens", 0) * 4.50) / 1_000_000
+    cost = (metrics.get("input_tokens", 0) * INPUT_PRICE + metrics.get("output_tokens", 0) * OUTPUT_PRICE) / 1_000_000
     st.metric("Custo estimado (US$)", f"{cost:.4f}")
     st.caption("Estimativa pelas tarifas configuradas no benchmark, sem desconto de cache.")
 
@@ -382,7 +415,7 @@ def show_execution(result):
 
     st.plotly_chart(
         fig,
-        use_container_width=True,
+        width="stretch",
     )
 
     if result.get("executed_nodes"):
@@ -421,8 +454,13 @@ def show_execution(result):
 
         st.json(result["tool_calls"])
 
+    if result.get("board_events"):
+        from frontend.board_view import show_board_replay
+
+        show_board_replay(result)
+
     if result.get("blackboard"):
-        st.subheader("Blackboard")
+        st.subheader("Blackboard (registro em texto)")
 
         st.code(
             result["blackboard"],
@@ -473,7 +511,7 @@ def show_investigation():
 
         num_agents = 2
 
-        if architecture_label == "Multiagente":
+        if architecture_label.startswith("Multiagente"):
             num_agents = st.slider(
                 "Número de agentes",
                 min_value=2,
@@ -482,7 +520,7 @@ def show_investigation():
             )
 
         st.caption(
-            "Cada investigação consulta fontes externas e utiliza o GPT-5.4 Mini pela API da OpenAI."
+            f"Cada investigação consulta fontes externas e utiliza o {MODEL_LABEL} pela {PROVIDER_LABEL}."
         )
 
     objective = st.text_area(
@@ -504,7 +542,7 @@ def show_investigation():
     run_button = st.button(
         "Iniciar investigação",
         type="primary",
-        use_container_width=True,
+        width="stretch",
         disabled=not live_enabled,
     )
 
@@ -513,16 +551,32 @@ def show_investigation():
             "investigation_result",
             None,
         )
+        st.session_state.pop("investigation_log", None)
 
         try:
-            with st.spinner("Coletando e analisando evidências..."):
-                result = execute_investigation(
-                    architecture=ARCHITECTURES[architecture_label],
+            if ARCHITECTURES[architecture_label] == "multi_agent_emergent":
+                from frontend.board_view import run_emergent_live
+
+                result = run_emergent_live(
                     objective=objective,
-                    num_agents=num_agents,
+                    num_agents=max(num_agents, 3),
                 )
 
+            else:
+                with st.spinner("Coletando e analisando evidências..."):
+                    result = execute_investigation(
+                        architecture=ARCHITECTURES[architecture_label],
+                        objective=objective,
+                        num_agents=num_agents,
+                    )
+
             st.session_state["investigation_result"] = result
+
+            from src.run_log import save_run
+
+            st.session_state["investigation_log"] = str(
+                save_run(result, "interface")
+            )
 
         except GuardrailError as error:
             st.warning(str(error))
@@ -543,8 +597,11 @@ def show_investigation():
 
     st.caption(f"Arquitetura executada: {result.get('architecture', '')}")
 
+    if st.session_state.get("investigation_log"):
+        st.caption(f"Execução salva em {st.session_state['investigation_log']}")
+
     if result.get("error"):
-        st.error("A investigação apresentou uma falha.")
+        st.error(explain_error(str(result["error"])))
 
     if result.get("report_error"):
         st.warning("A consolidação do relatório não foi concluída.")
@@ -593,7 +650,7 @@ def show_investigation():
         data=result.get("report", ""),
         file_name="finboard_relatorio.md",
         mime="text/markdown",
-        use_container_width=True,
+        width="stretch",
     )
 
     col2.download_button(
@@ -605,7 +662,7 @@ def show_investigation():
         ),
         file_name="finboard_evidencias.json",
         mime="application/json",
-        use_container_width=True,
+        width="stretch",
     )
 
     st.caption(
