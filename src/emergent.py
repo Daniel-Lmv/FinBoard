@@ -60,6 +60,7 @@ COLLECT_PER_TICK = 3
 MAX_AGENT_STEPS = 10
 MAX_PROPOSALS_PER_ACTIVATION = 2
 MAX_REQUESTS_PER_AGENT = 2
+MAX_CLAIMS_PER_ACTIVATION = 2
 MAX_NEWS_IN_PROMPT = 12
 EVIDENCE_PREVIEW_CHARS = 900
 
@@ -83,7 +84,24 @@ REQUEST_KINDS = {
 STOCK_TOOLS = {"get_stock_performance", "get_stock_history"}
 CONTEXT_TOOLS = {"get_financial_news", "get_economic_indicator"}
 
-SWARM_PROFILES = [
+# Modo padrão (como no notebook 21): agentes idênticos, sem papéis.
+# A simetria é quebrada pelo ambiente: quem reserva uma evidência
+# primeiro (claim_evidence) fica com ela, e a especialização, se
+# houver, aparece no que cada agente acaba fazendo.
+IDENTICAL_PERSPECTIVE = (
+    "Você é igual aos outros agentes: mesmas ferramentas, mesmas "
+    "instruções e nenhum papel definido. Escolha onde contribuir olhando "
+    "o blackboard. Use claim_evidence para reservar as evidências que vai "
+    "examinar a fundo e prefira as que ninguém reservou. A reserva não "
+    "proíbe ninguém de comentar uma evidência: ela só mostra quem está "
+    "cuidando dela."
+)
+
+ALL_EVIDENCE_TOOLS = STOCK_TOOLS | CONTEXT_TOOLS
+
+# Variante com papéis definidos por nós (run_emergent(roles=True)),
+# mantida para comparar especialização imposta × emergente.
+ROLE_PROFILES = [
     {
         "name": "Agent-Mercado",
         "perspective": (
@@ -121,6 +139,14 @@ SWARM_PROFILES = [
         "evidence_tools": set(),
     },
 ]
+SWARM_PROFILES = ROLE_PROFILES
+
+EVIDENCE_CATEGORY = {
+    "get_stock_performance": "preco",
+    "get_stock_history": "preco",
+    "get_financial_news": "noticias",
+    "get_economic_indicator": "indicadores",
+}
 
 # Tipos de evento que os agentes produzem (os demais são do sistema).
 AGENT_EVENT_TYPES = {
@@ -130,6 +156,7 @@ AGENT_EVENT_TYPES = {
     "relacao",
     "pedido",
     "apoio_pedido",
+    "reserva",
 }
 
 
@@ -159,6 +186,8 @@ class ReactiveBoard:
 
         self.proposals = {}
         self.requests_by_agent = {}
+        self.claims = {}
+        self.claims_tick = {}
 
     # ----- eventos -------------------------------------------------
 
@@ -275,6 +304,38 @@ class ReactiveBoard:
         self.emit(agent, kind, reason, target=hypothesis_id, refs=refs)
         return f"Avaliação de {hypothesis_id} registrada."
 
+    # ----- reservas (quebra de simetria pelo ambiente) ---------------
+
+    def claim(self, agent: str, evidence_id: str, reason: str) -> str:
+        evidence_id = str(evidence_id).strip().upper().split("-")[0]
+        reason = " ".join(str(reason).split())
+        if not reason or len(reason) > 300:
+            return "Diga em até 300 caracteres o que vai examinar."
+        evidences = self.board.get_evidences()
+        if evidence_id not in evidences:
+            return "Evidência não encontrada."
+        # Conferir e reservar juntos, sem outra thread no meio.
+        with self.lock:
+            owner = self.claims.get(evidence_id)
+            if owner == agent:
+                return f"{evidence_id} já está reservada para você."
+            if owner is not None:
+                return f"{evidence_id} já está reservada por {owner}."
+            count = self.claims_tick.get(agent, 0)
+            if count >= MAX_CLAIMS_PER_ACTIVATION:
+                return "Limite de reservas neste acionamento. Trabalhe no que já reservou."
+            self.claims[evidence_id] = agent
+            self.claims_tick[agent] = count + 1
+        self.emit(
+            agent,
+            "reserva",
+            reason,
+            target=evidence_id,
+            refs=[evidence_id],
+            tool=evidences[evidence_id].get("tool"),
+        )
+        return f"{evidence_id} está reservada para você."
+
     # ----- relações ------------------------------------------------
 
     def link(self, agent, source, target, relation, reason) -> str:
@@ -386,6 +447,7 @@ class ReactiveBoard:
             f"{description}: {reason}",
             id=request_id,
             description=description,
+            tool=tool_name,
         )
         return f"Pedido {request_id} registrado. Ele será atendido conforme o apoio do grupo."
 
@@ -507,6 +569,7 @@ class ReactiveBoard:
                     }
                     for r in self.requests.values()
                 ],
+                "reservas": dict(self.claims),
                 "coleta_inicial_pendente": [
                     self._describe(s["tool"], s["arguments"]) for s in self.seeds
                 ],
@@ -641,7 +704,23 @@ def read_evidence(
     return sanitize_external_data(result)
 
 
+@tool
+def claim_evidence(
+    evidence_id: str,
+    reason: str,
+    runtime: ToolRuntime[EmergentContext],
+) -> str:
+    """
+    Reserva uma evidência (como E002) para você examinar a fundo,
+    para os outros agentes saberem quem está cuidando dela. Cada
+    evidência só pode ser reservada por um agente. Diga o que vai examinar.
+    """
+    context = runtime.context
+    return context.swarm.claim(context.name, evidence_id, reason)
+
+
 SWARM_TOOLS = [
+    claim_evidence,
     propose_hypothesis,
     evaluate_hypothesis,
     link_evidences,
@@ -787,9 +866,9 @@ def run_swarm_agent(
                         "role": "user",
                         "content": (
                             f"Objetivo da investigação: {objective}\n"
-                            "Há novidades no blackboard. Reaja com o que só a "
-                            "sua perspectiva acrescenta, ou encerre explicando "
-                            "o motivo."
+                            "Há novidades no blackboard. Reaja com o que você "
+                            "pode acrescentar ao que já está lá, ou encerre "
+                            "explicando o motivo."
                         ),
                     }
                 ]
@@ -919,7 +998,17 @@ def format_decision(decision: list, swarm: ReactiveBoard) -> str:
     return "\n".join(parts)
 
 
-def build_profiles(num_agents: int) -> list:
+def build_profiles(num_agents: int, roles: bool = False) -> list:
+    if not roles:
+        return [
+            {
+                "name": f"Agent-{index + 1}",
+                "perspective": IDENTICAL_PERSPECTIVE,
+                "interests": {"hipotese", "apoio", "contestacao", "relacao", "pedido"},
+                "evidence_tools": ALL_EVIDENCE_TOOLS,
+            }
+            for index in range(num_agents)
+        ]
     profiles = []
     for index in range(num_agents):
         base = SWARM_PROFILES[index % len(SWARM_PROFILES)]
@@ -928,12 +1017,46 @@ def build_profiles(num_agents: int) -> list:
     return profiles
 
 
+def measure_specialization(events: list, evidences: dict, names: list) -> dict:
+    """Como o summary do notebook 21: quantas ações de cada agente caem
+    em cada tipo de evidência (preço, notícias, indicadores).
+    O índice é a média, entre os agentes que agiram, da fração das ações
+    no tipo dominante (1/3 = espalhado; 1 = cada um no seu)."""
+    table = {name: {"preco": 0, "noticias": 0, "indicadores": 0} for name in names}
+    for event in events:
+        agent = event.get("agent")
+        if agent not in table or event["type"] not in AGENT_EVENT_TYPES:
+            continue
+        categories = set()
+        if event.get("tool") in EVIDENCE_CATEGORY:
+            categories.add(EVIDENCE_CATEGORY[event["tool"]])
+        for ref in event.get("refs") or []:
+            tool_name = evidences.get(str(ref).split("-")[0], {}).get("tool")
+            if tool_name in EVIDENCE_CATEGORY:
+                categories.add(EVIDENCE_CATEGORY[tool_name])
+        for category in categories:
+            table[agent][category] += 1
+    shares = [max(c.values()) / sum(c.values()) for c in table.values() if sum(c.values())]
+    dominant = {
+        name: max(c, key=c.get) if sum(c.values()) else None
+        for name, c in table.items()
+    }
+    return {
+        "table": table,
+        "dominant": dominant,
+        "index": round(sum(shares) / len(shares), 2) if shares else None,
+    }
+
+
 def run_emergent(
     objective: str,
     num_agents: int = 3,
     max_ticks: int = MAX_TICKS,
     on_event: Callable[[dict], None] | None = None,
+    roles: bool = False,
 ) -> dict:
+    """roles=False (padrão): agentes idênticos, como no notebook 21.
+    roles=True: Agent-Mercado, Agent-Contexto e Agent-Cetico."""
     objective = validate_input(objective)
 
     if not 2 <= num_agents <= 5:
@@ -961,7 +1084,7 @@ def run_emergent(
     output_tokens = state["output_tokens"]
 
     swarm = ReactiveBoard(board, parameters, on_event=on_event)
-    profiles = build_profiles(num_agents)
+    profiles = build_profiles(num_agents, roles)
 
     agents = {
         profile["name"]: {
@@ -1014,6 +1137,7 @@ def run_emergent(
             with swarm.lock:
                 swarm.tick = tick
                 swarm.proposals = {}
+                swarm.claims_tick = {}
             ticks_run = tick
             executed_nodes.append(f"ciclo_{tick}")
             swarm.emit("Sistema", "ciclo", f"Ciclo {tick}")
@@ -1135,6 +1259,8 @@ def run_emergent(
     events = swarm.events_after(0)
     requests = list(swarm.requests.values())
 
+    specialization = measure_specialization(events, evidences, [p["name"] for p in profiles])
+
     status = "completed"
     if state.get("error") or not evidences:
         status = "error"
@@ -1164,6 +1290,9 @@ def run_emergent(
         "requests": requests,
         "swarm_events": [e for e in events if e["type"] in AGENT_EVENT_TYPES],
         "stop_reason": stop_reason,
+        "roles": roles,
+        "claims": dict(swarm.claims),
+        "specialization": specialization,
         "report": report,
         "report_error": report_error,
         "metrics": {
@@ -1187,6 +1316,8 @@ def run_emergent(
             "relations": len(swarm.relations),
             "requests": len(requests),
             "requests_served": sum(r["status"] == "atendido" for r in requests),
+            "claims": len(swarm.claims),
+            "specialization_index": specialization["index"],
             "report_duration": report_duration,
             "report_tokens": report_tokens,
             "guardrail_blocks": counters["guardrail_blocks"],

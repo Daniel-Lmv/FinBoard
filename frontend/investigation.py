@@ -32,8 +32,9 @@ def explain_error(error: str) -> str:
     if "Parâmetros ausentes" in error or "parâmetros" in error.lower():
         text += (
             "\n\nO FinBoard não inventa período nem ativo: escreva o código "
-            "da ação e as datas, por exemplo \"Investigue a BBAS3 entre 2 de "
-            "janeiro e 30 de novembro de 2026\"."
+            "da ação e as datas **com o ano**, por exemplo \"Investigue a BBAS3 "
+            "entre 2 de janeiro e 30 de novembro de 2026\". O período pode ter "
+            "no máximo 365 dias e não pode terminar no futuro."
         )
     return text
 

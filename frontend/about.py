@@ -117,12 +117,16 @@ def show_about():
         ### Multiagente emergente e a Sala dos agentes
 
         Os coletores publicam cada evidência no blackboard assim que
-        ela chega. Três agentes sem ferramentas financeiras
-        (Agent-Mercado, Agent-Contexto e Agent-Cético) são acionados
-        pelo que aparece de novo e lhes interessa: propõem, apoiam e
+        ela chega. Três agentes idênticos, sem papéis e sem
+        ferramentas financeiras, são acionados pelo que aparece de
+        novo: reservam evidências para examinar, propõem, apoiam e
         contestam hipóteses, relacionam evidências e pedem novas
-        consultas. Pedidos apoiados por outro agente passam na frente
-        da fila. As hipóteses que o grupo sustenta viram a conclusão.
+        consultas. Como no notebook 21 (coordenação emergente), a
+        simetria é quebrada pelo ambiente: quem reserva uma evidência
+        primeiro fica com ela, e a especialização de cada agente, se
+        aparecer, é medida no fim. Pedidos apoiados por outro agente
+        passam na frente da fila. As hipóteses que o grupo sustenta
+        viram a conclusão.
 
         A página **Sala dos agentes** reproduz esse trabalho em
         animação: coletores à esquerda, blackboard no centro e agentes

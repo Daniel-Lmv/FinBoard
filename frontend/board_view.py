@@ -30,6 +30,7 @@ EVENT_STYLE = {
     "relacao": ("🔗", "#14B8A6", "relação"),
     "pedido": ("🔎", "#F472B6", "pedido"),
     "apoio_pedido": ("➕", "#EC4899", "apoia pedido"),
+    "reserva": ("📌", "#8B5CF6", "reserva"),
     "pedido_recusado": ("⛔", "#F97316", "pedido recusado"),
     "pedido_nao_atendido": ("⌛", "#94A3B8", "não atendido"),
     "decisao": ("⚖️", "#10B981", "decisão"),
@@ -37,6 +38,11 @@ EVENT_STYLE = {
 }
 
 AGENT_COLORS = {
+    "Agent-1": "#38BDF8",
+    "Agent-2": "#F472B6",
+    "Agent-3": "#FACC15",
+    "Agent-4": "#A3E635",
+    "Agent-5": "#FB923C",
     "Agent-Mercado": "#38BDF8",
     "Agent-Contexto": "#F472B6",
     "Agent-Cetico": "#FACC15",

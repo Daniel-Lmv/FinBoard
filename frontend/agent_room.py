@@ -48,6 +48,7 @@ ACTIONS = {
     "relacao": ("relaciona", "#14B8A6"),
     "pedido": ("pede dado", "#A855F7"),
     "apoio_pedido": ("apoia pedido", "#EC4899"),
+    "reserva": ("reserva", "#8B5CF6"),
 }
 IDLE = ("aguardando", MUTED)
 THINKING = ("pensando…", "#CBD5E1")

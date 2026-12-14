@@ -117,6 +117,28 @@ def render_markdown(record: dict) -> str:
             )
         lines.append("")
 
+    specialization = result.get("specialization")
+    if specialization:
+        mode = "papéis definidos (roles=True)" if result.get("roles") else "agentes idênticos"
+        lines += [
+            "## Especialização",
+            "",
+            f"Modo: {mode}. Ações de cada agente por tipo de evidência "
+            f"(índice {specialization.get('index')}: 1/3 = espalhado, 1 = cada um no seu).",
+            "",
+            "| Agente | Preço | Notícias | Indicadores | Dominante |",
+            "|---|---:|---:|---:|---|",
+        ]
+        for name, counts in specialization.get("table", {}).items():
+            lines.append(
+                f"| {name} | {counts['preco']} | {counts['noticias']} | "
+                f"{counts['indicadores']} | {specialization['dominant'].get(name) or '-'} |"
+            )
+        if result.get("claims"):
+            claims = ", ".join(f"{e} → {a}" for e, a in result["claims"].items())
+            lines += ["", f"Reservas: {claims}"]
+        lines.append("")
+
     if result.get("agents"):
         lines += ["## Análise final de cada agente", ""]
         for agent in result["agents"]:
